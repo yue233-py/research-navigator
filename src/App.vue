@@ -1,5 +1,5 @@
 <template>
-  <div id="app">
+  <div id="app" :class="{ 'depth-entering': isEntering }">
     <!-- 加载动画 -->
     <LoadingOverlay 
       :is-visible="pageLoader.isLoading.value"
@@ -8,7 +8,8 @@
     />
     
     <!-- 背景 -->
-    <div class="background"></div>
+    <div class="background" @animationend.self="isEntering = false"></div>
+    <div v-if="isEntering" class="depth-veil" aria-hidden="true"></div>
     
     <!-- 右上角时间地点组件 -->
     <TimeLocationWidget />
@@ -22,17 +23,19 @@
       </header>
 
       <!-- 顶部导航 -->
-      <NavigationHeader />
+      <NavigationHeader class="depth-navigation" />
 
       <!-- 搜索框 -->
-      <SearchBox />
+      <SearchBox class="depth-search" />
 
       <!-- 工具分类区域 -->
       <div class="content">
         <CategorySection 
-          v-for="category in categories" 
+          v-for="(category, index) in categories"
           :key="category.id"
           :category="category"
+          class="depth-section"
+          :style="{ '--focus-delay': `${500 + Math.min(index, 2) * 100}ms` }"
         />
       </div>
     </div>
@@ -69,17 +72,14 @@ export default {
   },
   data() {
     return {
-      categories: navigationData
+      categories: navigationData,
+      isEntering: true
     }
   },
   mounted() {
-    // 页面挂载时显示加载动画（已注释，不显示）
-    // this.pageLoader.show('加载中，请稍候...')
-    
-    // 模拟内容加载完成（实际项目可替换为真实数据加载）
-    // setTimeout(() => {
-    //   this.pageLoader.hide(500) // 500ms 后隐藏
-    // }, 800)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.isEntering = false
+    }
   },
   beforeUnmount() {
     // 清理计时器
@@ -117,7 +117,7 @@ body::-webkit-scrollbar {
   height: 100%;
   background-image: 
     linear-gradient(rgba(240, 242, 245, 0.3), rgba(250, 251, 252, 0.85)),
-    url('./assets/image/background-image.png');
+    url('./assets/image/background-image.webp');
   background-size: cover, cover;
   background-position: center, center;
   background-repeat: no-repeat, no-repeat;
@@ -158,6 +158,97 @@ body::-webkit-scrollbar {
   display: flex;
   flex-direction: column;
   gap: 30px;
+}
+
+/* One entrance per page mount; every layer settles within three seconds. */
+.depth-entering {
+  --focus-duration: 3000ms;
+  --focus-ease: cubic-bezier(0.19, 1, 0.22, 1);
+  overflow-x: clip;
+}
+
+.depth-entering .background {
+  animation: depth-background var(--focus-duration) var(--focus-ease) both;
+}
+
+.depth-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background: #f0f2f5;
+  animation: depth-veil 2200ms var(--focus-ease) both;
+}
+
+.depth-entering :is(.header, .depth-navigation, .depth-search, .depth-section) {
+  --focus-blur: 5px;
+  --focus-scale: 1.035;
+  --focus-offset: 18px;
+  transform-origin: center top;
+  animation: depth-content calc(var(--focus-duration) - var(--focus-delay))
+    var(--focus-ease) var(--focus-delay) both;
+}
+
+.depth-entering .header {
+  --focus-delay: 160ms;
+  --focus-scale: 1.04;
+  --focus-offset: 0px;
+}
+
+.depth-entering .depth-navigation {
+  --focus-delay: 320ms;
+  --focus-blur: 4px;
+  --focus-scale: 1;
+  --focus-offset: 0px;
+}
+
+.depth-entering .depth-search {
+  --focus-delay: 400ms;
+  --focus-blur: 4px;
+  --focus-scale: 1.025;
+  --focus-offset: 10px;
+}
+
+/* Keep offscreen sections inexpensive instead of blurring the entire long page. */
+.depth-entering .depth-section:nth-child(n + 3) {
+  --focus-blur: 0px;
+  --focus-scale: 1;
+}
+
+.depth-entering .footer-notice {
+  animation: depth-footer 2400ms var(--focus-ease) 600ms both;
+}
+
+@keyframes depth-background {
+  from { transform: scale(1.09); filter: blur(8px); }
+  to { transform: none; filter: none; }
+}
+
+@keyframes depth-content {
+  from {
+    opacity: 0;
+    transform: translateY(var(--focus-offset)) scale(var(--focus-scale));
+    filter: blur(var(--focus-blur));
+  }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes depth-veil {
+  from { opacity: 0.8; }
+  to { opacity: 0; }
+}
+
+@keyframes depth-footer {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .depth-entering :is(.background, .header, .depth-navigation, .depth-search, .depth-section, .footer-notice) {
+    animation: none;
+  }
+
+  .depth-veil { display: none; }
 }
 
 @media (max-width: 768px) {

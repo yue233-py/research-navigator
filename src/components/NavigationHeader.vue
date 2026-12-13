@@ -9,15 +9,14 @@
         class="nav-item"
       >
         <span class="nav-icon">
-          <!-- 优先显示图标，失败则显示URL -->
           <img 
-            v-if="item.faviconUrl" 
-            :src="item.faviconUrl" 
+            v-if="item.localIconUrl && item.showLocalIcon" 
+            :src="item.localIconUrl" 
             :alt="item.name"
             @error="handleFaviconError(item)"
             class="favicon-img"
           />
-          <span v-else>{{ item.url }}</span>
+          <span v-else>{{ item.icon }}</span>
         </span>
         <span class="nav-text">{{ item.name }}</span>
       </a>
@@ -26,60 +25,23 @@
 </template>
 
 <script>
+import { headerNavItems } from '../data/headerNavItems'
+import { getLocalIconUrl } from '../utils/iconAssets'
+
 export default {
   name: 'NavigationHeader',
   data() {
     return {
-      navItems: [
-        { 
-          name: '必应搜索', 
-          url: 'https://www.bing.com', 
-          icon: '🔍',
-          faviconUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTnSLSwJEotYQqJQu1mpY6-wwWqRi2GE5Sf7Q&s'
-        },
-        { 
-          name: '谷歌学术', 
-          url: 'https://scholar.google.com', 
-          icon: '🎓',
-          faviconUrl: 'https://www.google.com/s2/favicons?domain=scholar.google.com&sz=16'
-        },
-        { 
-          name: 'X-MOL学术', 
-          url: 'https://www.x-mol.com', 
-          icon: '🧪',
-          faviconUrl: 'https://www.google.com/s2/favicons?domain=x-mol.com&sz=16'
-        },
-        { 
-          name: '知网', 
-          url: 'https://www.cnki.net', 
-          icon: '📖',
-          faviconUrl: 'https://img.ixintu.com/download/jpg/20200805/d52939d4459459805154da5eb3ba926d_512_512.jpg!bg'
-        },
-        { 
-          name: 'Github', 
-          url: 'https://github.com', 
-          icon: '💻',
-          faviconUrl: 'https://www.google.com/s2/favicons?domain=github.com&sz=16'
-        },
-        { 
-          name: '专利检索', 
-          url: 'https://tysf.cponline.cnipa.gov.cn/am/#/user/login', 
-          icon: '⚖️',
-          faviconUrl: 'https://www.google.com/s2/favicons?domain=tysf.cponline.cnipa.gov.cn&sz=16'
-        },
-        { 
-          name: '纬度学术', 
-          url: 'https://spis.hnlat.com/', 
-          icon: '🧪',
-          faviconUrl: 'https://zhengxin-pub.cdn.bcebos.com/logopic/0e7c08a9c4bb8f7594d6e11f16edd97c_fullsize.jpg'
-        }
-      ]
+      navItems: headerNavItems.map((item) => ({
+        ...item,
+        localIconUrl: getLocalIconUrl(item.url),
+        showLocalIcon: Boolean(getLocalIconUrl(item.url))
+      }))
     }
   },
   methods: {
     handleFaviconError(item) {
-      // 如果图标加载失败，使用URL代替
-      item.faviconUrl = null;
+      item.showLocalIcon = false
     }
   }
 }

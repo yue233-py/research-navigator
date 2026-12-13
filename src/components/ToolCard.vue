@@ -1,4 +1,3 @@
-```vue
 <template>
   <div class="tool-card" @click="openTool" @contextmenu="handleRightClick">
     <div class="tool-icon-wrapper">
@@ -11,8 +10,7 @@
           @load="handleFaviconLoad"
           class="favicon-img"
         />
-        <div v-else-if="isLoading" class="loading-indicator">⟳</div>
-        <span v-else class="emoji-fallback">{{ tool.icon }}</span>
+        <span v-else class="emoji-fallback">{{ fallbackIcon }}</span>
       </div>
     </div>
     
@@ -31,6 +29,8 @@
 </template>
 
 <script>
+import { getLocalIconUrl, isRemoteUrl } from '../utils/iconAssets'
+
 export default {
   name: 'ToolCard',
   props: {
@@ -47,254 +47,70 @@ export default {
     return {
       currentIconUrl: null,
       showIcon: false,
-      isLoading: false,
       loadingStatus: '未开始',
       hasCached: false,
-      domain: '',
       errorDetails: ''
     }
   },
+  computed: {
+    fallbackIcon() {
+      if (this.tool.icon && !isRemoteUrl(this.tool.icon)) {
+        return this.tool.icon
+      }
+
+      return this.tool.name?.slice(0, 1) || '?'
+    }
+  },
   mounted() {
-    this.initializeIcon();
+    this.initializeIcon()
   },
   methods: {
-    async initializeIcon() {
+    initializeIcon() {
       if (!this.tool.url) {
-        this.loadingStatus = '无URL';
-        return;
+        this.loadingStatus = '无URL'
+        return
       }
-      
-      try {
-        const url = new URL(this.tool.url);
-        this.domain = url.hostname;
-      } catch (error) {
-        this.loadingStatus = 'URL解析失败';
-        this.errorDetails = error.message;
-        return;
+
+      const localIcon = getLocalIconUrl(this.tool.url)
+      if (localIcon) {
+        this.currentIconUrl = localIcon
+        this.showIcon = true
+        this.loadingStatus = '使用本地图标'
+        return
       }
-      
-      // 检查 tool.icon 是否为有效 URL
-      if (this.tool.icon && /^https?:\/\//i.test(this.tool.icon)) {
-        const isValid = await this.testImageUrl(this.tool.icon, 3000);
-        if (isValid) {
-          this.currentIconUrl = this.tool.icon;
-          this.showIcon = true;
-          this.loadingStatus = '使用自定义图标URL';
-          this.cacheIcon(this.domain, this.tool.icon); // 缓存自定义图标
-          return;
-        } else {
-          this.errorDetails = `自定义图标URL无效: ${this.tool.icon}`;
-          console.warn(`自定义图标URL无效: ${this.tool.icon}`);
-        }
-      }
-      
-      // 1. 检查预设图标库
-      const presetIcon = this.getPresetIcon(this.domain);
-      if (presetIcon) {
-        this.currentIconUrl = presetIcon;
-        this.showIcon = true;
-        this.loadingStatus = '使用预设图标';
-        return;
-      }
-      
-      // 2. 检查浏览器缓存
-      const cachedIcon = this.getCachedIcon(this.domain);
-      if (cachedIcon) {
-        this.currentIconUrl = cachedIcon;
-        this.showIcon = true;
-        this.hasCached = true;
-        this.loadingStatus = '使用缓存';
-        return;
-      }
-      
-      // 3. 尝试网络获取
-      this.loadFromNetwork();
+
+      this.loadingStatus = '无本地图标'
     },
-    
-    // 以下方法保持不变
+
     openTool() {
       if (this.tool.url) {
-        window.open(this.tool.url, '_blank');
+        window.open(this.tool.url, '_blank')
       }
     },
-    
+
     handleRightClick(e) {
       if (this.showDebug) {
-        e.preventDefault();
-        this.refreshIcon();
+        e.preventDefault()
+        this.refreshIcon()
       }
     },
-    
-    async loadFromNetwork() {
-      this.isLoading = true;
-      this.loadingStatus = '网络获取中';
-      
-      const origin = `https://${this.domain}`;
-      const faviconUrls = [
-        { url: `https://www.google.com/s2/favicons?domain=${this.domain}&sz=32`, retry: false },
-        { url: `https://icon.horse/icon/${this.domain}`, retry: false },
-        { url: `https://logo.clearbit.com/${this.domain}`, retry: false },
-        { url: async () => await this.fetchIconFromHtml(this.tool.url), retry: false },
-        { url: `${origin}/favicon.ico`, retry: true }
-      ];
-      
-      for (const source of faviconUrls) {
-        let iconUrl = typeof source.url === 'function' ? await source.url() : source.url;
-        if (iconUrl) {
-          const isValid = await this.testImageUrl(iconUrl, 3000, source.retry);
-          if (isValid) {
-            this.currentIconUrl = iconUrl;
-            this.cacheIcon(this.domain, iconUrl);
-            this.showIcon = true;
-            this.loadingStatus = `图标来自 ${iconUrl}`;
-            this.isLoading = false;
-            return;
-          } else {
-            this.errorDetails = `无法加载 ${this.domain}: ${iconUrl}`;
-            console.warn(`无法加载图标: ${iconUrl} for ${this.domain}`);
-          }
-        }
-      }
-      
-      this.isLoading = false;
-      this.loadingStatus = '获取失败';
-      this.errorDetails = `所有源均失败 for ${this.domain}`;
-    },
-    
-    async fetchIconFromHtml(pageUrl) {
-      try {
-        const proxies = [
-          `https://api.allorigins.win/raw?url=${encodeURIComponent(pageUrl)}`,
-          `https://corsproxy.io/?${encodeURIComponent(pageUrl)}`
-        ];
-        for (const proxyUrl of proxies) {
-          try {
-            const res = await fetch(proxyUrl, { signal: AbortSignal.timeout(5000) });
-            if (!res.ok) {
-              this.errorDetails = `HTML请求失败: ${res.status} for ${proxyUrl}`;
-              continue;
-            }
-            
-            const html = await res.text();
-            const doc = new DOMParser().parseFromString(html, 'text/html');
-            let link = doc.querySelector('link[rel~="icon"], link[rel~="shortcut icon"], link[rel~="apple-touch-icon"]');
-            
-            if (link && link.href) {
-              let iconUrl = link.href;
-              if (!iconUrl.startsWith('http')) {
-                const base = new URL(pageUrl).origin;
-                iconUrl = iconUrl.startsWith('/') ? `${base}${iconUrl}` : `${base}/${iconUrl}`;
-              }
-              return iconUrl;
-            }
-          } catch (e) {
-            this.errorDetails = `解析HTML失败: ${e.message} for ${proxyUrl}`;
-            console.warn(`解析HTML失败 for ${proxyUrl}:`, e);
-          }
-        }
-      } catch (e) {
-        this.errorDetails = `解析HTML失败: ${e.message}`;
-        console.warn('解析 <link rel="icon"> 失败:', e);
-      }
-      return null;
-    },
-    
-    async testImageUrl(url, timeout = 3000, retry = false) {
-      const attemptFetch = () => new Promise((resolve) => {
-        const img = new Image();
-        const timer = setTimeout(() => resolve(false), timeout);
-        
-        img.onload = () => {
-          clearTimeout(timer);
-          resolve(img.naturalWidth >= 16 && img.naturalHeight >= 16);
-        };
-        
-        img.onerror = () => {
-          clearTimeout(timer);
-          resolve(false);
-        };
-        
-        img.src = url;
-      });
-      
-      let isValid = await attemptFetch();
-      if (!isValid && retry) {
-        isValid = await attemptFetch();
-      }
-      return isValid;
-    },
-    
-    getCachedIcon(domain) {
-      try {
-        const cached = localStorage.getItem(`favicon_cache_${domain}`);
-        if (cached) {
-          const { url, timestamp } = JSON.parse(cached);
-          const now = Date.now();
-          const cacheTime = 7 * 24 * 60 * 60 * 1000;
-          if (now - timestamp < cacheTime) {
-            return url;
-          } else {
-            localStorage.removeItem(`favicon_cache_${domain}`);
-          }
-        }
-      } catch (error) {
-        this.errorDetails = `缓存读取失败: ${error.message}`;
-        console.warn('缓存读取失败:', error);
-      }
-      return null;
-    },
-    
-    cacheIcon(domain, url) {
-      try {
-        localStorage.setItem(`favicon_cache_${domain}`, JSON.stringify({
-          url,
-          timestamp: Date.now()
-        }));
-      } catch (error) {
-        this.errorDetails = `缓存写入失败: ${error.message}`;
-        console.warn('缓存写入失败:', error);
-      }
-    },
-    
-    getPresetIcon(domain) {
-      const presetIcons = {
-        'google.com': 'https://www.google.com/favicon.ico',
-        'github.com': 'https://github.githubassets.com/favicon.ico',
-        'bing.com': 'https://www.bing.com/favicon.ico',
-        'mail.google.com': 'https://www.google.com/favicon.ico',
-        'console.aliyun.com': 'https://img.alicdn.com/tfs/TB1.ZBecq67gK0jSZFHXXa9jVXa-32-32.ico',
-        'console.volcengine.com': 'https://www.volcengine.com/favicon.ico',
-        'jdcloud.com': 'https://www.jdcloud.com/favicon.ico'
-      };
-      return presetIcons[domain] || presetIcons[domain.replace('www.', '')];
-    },
-    
+
     handleFaviconError() {
-      this.showIcon = false;
-      this.loadingStatus = '图片加载失败';
-      this.clearIconCache();
+      this.showIcon = false
+      this.loadingStatus = '本地图标加载失败'
+      this.errorDetails = this.currentIconUrl
     },
-    
+
     handleFaviconLoad() {
-      this.showIcon = true;
-      this.isLoading = false;
-      this.loadingStatus = '加载成功';
-      this.errorDetails = '';
+      this.showIcon = true
+      this.loadingStatus = '加载成功'
+      this.errorDetails = ''
     },
-    
+
     refreshIcon() {
-      this.clearIconCache();
-      this.errorDetails = '';
-      this.initializeIcon();
-    },
-    
-    clearIconCache() {
-      try {
-        localStorage.removeItem(`favicon_cache_${this.domain}`);
-      } catch (error) {
-        this.errorDetails = `缓存清理失败: ${error.message}`;
-        console.warn('缓存清理失败:', error);
-      }
+      this.showIcon = false
+      this.errorDetails = ''
+      this.initializeIcon()
     }
   }
 }

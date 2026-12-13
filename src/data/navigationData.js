@@ -22,7 +22,7 @@ export const navigationData = [
       },
       {
         id: 3,
-        name: 'Cladue',
+        name: 'Claude',
         icon: '😎',
         color: '#6b7280',
         url: 'https://claude.ai/new',
@@ -39,9 +39,9 @@ export const navigationData = [
       {
         id: 5,
         name: 'lobechat',
-        icon: 'https://www.lobechat.com/favicon.ico',
+        icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3ugyuZRrc5HJgBC8xK9OfdOuTcvlXE7AWmnEXzLclsQ&s=10',
         color: '#1f2937',
-        url: '',
+        url: 'http://117.72.75.113:3210',
         description: '团队自用'
       },
       {
@@ -49,7 +49,7 @@ export const navigationData = [
         name: '1Panel管理面板',
         icon: 'https://assets.streamlinehq.com/image/private/w_300,h_300,ar_1/f_auto/v1/icons/logos/1panel-ezh0i0nmrbrw58wuhfvam9.png/1panel-2odjec9y430kxozr1tlqad.png?_a=DATAg1AAZAA0',
         color: '#059669',
-        url: '',
+        url: 'http://117.72.75.113:12184/ef9942bd16',
         description: '团队自用'
       },
       {
@@ -103,7 +103,7 @@ export const navigationData = [
       {
         id: 13,
         name: '通义千问开放平台',
-        icon: 'https://upload.wikimedia.org/wikipedia/zh/3/3f/Tongyi_Qianwen_Logo.png',
+        icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-VJAIxvvN7KmmRwN5-nkjPosEDkajPztiow&s',
         color: '#be123c',
         url: 'https://bailian.console.aliyun.com/?tab=model#/api-key',
         description: ''
@@ -119,9 +119,9 @@ export const navigationData = [
       {
         id: 15,
         name: '工大图书馆',
-        icon: 'https://upload.wikimedia.org/wikipedia/zh/thumb/e/e7/Hunan_University_of_Technology_logo.jpg/280px-Hunan_University_of_Technology_logo.jpg',
+        icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQBLweJJMBzURXWDT2T2Nnv1eQD3Mb07-yHlA&s',
         color: '#b91c1c',
-        url: 'https://xwfw.hut.edu.cn/reader/user/login',
+        url: 'https://tsg.hut.edu.cn/entry/',
         description: ''
       },
       {
@@ -159,7 +159,7 @@ export const navigationData = [
       {
         id: 19,
         name: 'DeepSeek',
-        icon: '😅',
+        icon: 'https://www.morphcast.com/wp-content/uploads/2025/01/deepseek.jpg.webp',
         color: '#14532d',
         url: 'https://chat.deepseek.com',
         description: ''
@@ -198,7 +198,7 @@ export const navigationData = [
       {
         id: 22,
         name: '学生邮箱',
-        icon: 'https://img.88icon.com/download/jpg/20201226/5d759e7d51db597e4adef5e3978c0d66_512_512.jpg!bg',
+        icon: 'https://www.r435.com/wp-content/uploads/124473794226202886120.jpg',
         color: '#b45309',
         url: 'https://mail.hut.edu.cn/',
         description: ''
@@ -309,7 +309,7 @@ export const navigationData = [
       {
         id: 27,
         name: 'Libvio',
-        icon: '✨',
+        icon: 'https://images-eds-ssl.xboxlive.com/image?url=4rt9.lXDC4H_93laV1_eHM0OYfiFeMI2p9MWie0CvL99U4GA1gf6_kayTt_kBblFwHwo8BW8JXlqfnYxKPmmBV7sBuKUKHWmAqbUvPCOTH3skXsn_EKmrUMA5GiE6eJ1JXLCgPtZH4VT8ZDIKIe30BGY9uyJYp29TRpfcYwVuU4-&format=webp',
         color: '#dc2626',
         url: 'https://www.libvio.me/',
         description: ''
@@ -317,14 +317,14 @@ export const navigationData = [
       {
         id: 28,
         name: '贝贝云',
-        icon: 'https://订阅转换.com/05/static/picture/logo_512.png',
+        icon: 'https://www.shutterstock.com/image-vector/adorable-baby-whale-cartoon-vector-260nw-2746507729.jpg',
         color: '#0891b2',
         url: 'https://link1.beibeicloud.shop/dashboard',
         description: ''
       },
       {
         id: 29,
-        name: '雅思答案',
+        name: '雅思听力答案',
         icon: '✏️',
         color: '#a21caf',
         url: 'http://www.laokaoya.com/48685.html',
@@ -341,7 +341,7 @@ export const navigationData = [
       {
         id: 31,
         name: 'Mineru',
-        icon: '🧮',
+        icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSjhmAtPM6YYCjJLM7cwbjPXA3s9DmpLec6CA&s',
         color: '#d97706',
         url: 'https://mineru.net/',
         description: ''
@@ -420,11 +420,11 @@ export const navigationData = [
       },
       {
         id: 31,
-        name: '接码平台',
+        name: '央视频',
         icon: '🧮',
         color: '#d97706',
-        url: 'https://sms-activate.io/cn/info/freeprice',
-        description: 'sms-activate.io'
+        url: 'https://www.yangshipin.cn/',
+        description: '直播看球'
       },
       {
         id: 31,
@@ -468,35 +468,35 @@ export const navigationData = [
       },
       {
         id: 5,
-        name: 'lobechat',
-        icon: 'https://www.lobechat.com/favicon.ico',
+        name: '雅思阅读答案',
+        icon: '🧮',
         color: '#1f2937',
-        url: '',
-        description: '个人自用'
+        url: 'https://www.laokaoya.com/43995.html',
+        description: ''
       },
       {
         id: 6,
-        name: '1Panel管理面板',
-        icon: 'https://assets.streamlinehq.com/image/private/w_300,h_300,ar_1/f_auto/v1/icons/logos/1panel-ezh0i0nmrbrw58wuhfvam9.png/1panel-2odjec9y430kxozr1tlqad.png?_a=DATAg1AAZAA0',
-        color: '#059669',
-        url: '',
-        description: '个人自用'
+        name: 'BOSS直聘',
+        icon: 'https://www.zhipin.com/favicon.ico',
+        color: '#00bebd',
+        url: 'https://www.zhipin.com/',
+        description: '求职招聘'
       },
       {
         id: 5,
         name: 'Casdoor',
         icon: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMg92sdk_ckw3bG3NWv2de_ZPnrcz6YBRWrA&s',
         color: '#1f2937',
-        url: '',
+        url: 'http://117.72.75.113:8000',
         description: '团队成员使用管理'
       },
       {
         id: 5,
-        name: '下载吧',
+        name: '前程无忧',
         icon: '',
         color: '#1f2937',
-        url: 'https://www.xiazaiba.com/',
-        description: '各种东东下载'
+        url: 'https://www.51job.com/',
+        description: '前程堪忧'
       },
       {
         id: 5,

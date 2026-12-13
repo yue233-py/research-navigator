@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "icons:download": "node scripts/download-icons.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

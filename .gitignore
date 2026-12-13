@@ -34,3 +34,5 @@ node_modules/
 .wrangler/
 dist/
 navigationData copy.js
+backups/
+research-navigator-cloudflare*.zip
